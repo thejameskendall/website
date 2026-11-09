@@ -2,8 +2,9 @@
 title: "James Lavelle Interview"
 date: 2019-06-17
 type: journalism
+publication: "DJ Mag"
 draft: false
-summary: "I had a great night out with Mo Wax’s James Lavelle in Romania. I know he’s got a bit of a, er, reputation, but we got on like a house on fire. This report is from DJmag.“But the experience hasn’t been all plain…"
+summary: "I had a great night out with Mo Wax’s James Lavelle in Romania. I know he’s got a bit of a, er, reputation, but we got on like a house on fire."
 coverImage: /images/writing/james-lavelle-interview/james-lavelle-interview.webp
 ---
 ![](/images/writing/james-lavelle-interview/james-lavelle-interview.webp)

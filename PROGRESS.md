@@ -2,6 +2,30 @@
 
 Running log of what's done, what's next, decisions made. Updated each session.
 
+## Done — 9 November 2026 (remaining pages built, open items cleared)
+
+- **Every page on the site now has real content.** A session on 8 November built the last six sections but stopped before testing, committing or logging. Verified it in a fresh build (40 pages, clean), checked the dist output page by page, and committed it (`5153f19`):
+  - Projects: Best Before (12 plates, Hope & Ruin exhibition view, statement, two Guardian links via a new `press[]` field), First Dance (9 frames, statement, new summary), Much Like Unrequited Love (8 plates, new summary). Captions follow the house format.
+  - Commercial: Live Music (15), Bands (7), Events (21) galleries. Video uses a new `VideoList` component and `videos[]` field: click-to-load facades on `youtube-nocookie.com`, so nothing from YouTube loads until a visitor presses [PLAY]; without JS each poster is a plain YouTube link.
+  - Every image in `Website Content/` is now placed in the site (checked by checksum). The homepage hero no longer shows any WOTY placeholder crops.
+- Also in that commit, closing items flagged 27 August: card images now 900px renditions and hero 2000px (`lib/resized.ts`) instead of full-size originals; gallery images never upscale a small source (Best Before plates are 670px); [PAUSE]/[PLAY] control on the hero (WCAG 2.2.2), revealed only when autoplay runs; dropdown toggles keep their 16px look but have a 24px hit area (WCAG 2.5.8).
+- **Writing filter bar is live.** Real buttons in the Tag look, filter by type and publication, status line reads e.g. "SHOWING 2 OF 23". Options come from the content, so a publication added in the CMS gets its own filter automatically. The bar ships `hidden` and the script reveals it (no dead buttons without JS); the rule is `.filter-bar:not([hidden])` per the documented trap. Tested in headless Chromium.
+- **Writing summaries rewritten to length** (all 23, now 91 to 169 chars, were ~220 with a machine-glued pull-quote and ellipsis). The 19 long ones are trimmed back to James's own intro lines; light edits only where the cut lost the point (Brian Wilson, Sea Power, Martin Rossiter, Daft Punk, My Dissertation). **The three placeholders (Abi Wade, Aroe, Orbital) are Claude drafts: James to check the voice.**
+- `publication` set only where James's own intro names it: Classic Pop (ABBA), DJ Mag (James Lavelle), Together The People (Brian Wilson), Brighton Source (Daft Punk). The other 19 are blank.
+- Sitemap now excludes `/admin/` and any entry with `draft: true`, read straight from frontmatter in `astro.config.mjs`, so clearing a draft flag adds the page on the next build. Today that means no project or commercial pages are listed, since all are still drafts.
+- Writing `coverImage` is now editable in the CMS (image widget). `coverImage` and `publication` now treat `''` as unset, the same guard that fixed the 15 August build break.
+- Share images (`og:image`) for project and commercial pages are 1200px renditions instead of multi-MB originals.
+
+### Still open (9 November)
+
+- **Launch.** `SHOW_DRAFTS` and `NOINDEX_SITE` are both still `true`, and every project and commercial entry is still `draft: true`. Content is complete, so this is now a decision, not a build task.
+- **Video:** three films (Ava McKechnie "Rose Coloured Glasses", Spiegeltent, Laine Brew Co) were uploaded straight to Squarespace and have no source anywhere. They stay in the frontmatter and are skipped on the page until James supplies YouTube/Vimeo links or files.
+- **Publications:** most interviews read as Brighton Source cover stories (Foals, Traams, Sea Power, Bat For Lashes, Aroe). Not set without confirmation.
+- Portraits still has no captions or order (James's call, 22 August).
+- 20 article images still have empty alt text.
+- `public/images/woty/` (60MB of placeholder PNGs) is no longer used by any page but still ships in every deploy. Safe to remove once James is happy nothing needs the fallback.
+- `New Website/.claude_tmp_dist.tgz` (130MB) is a leftover temp file from the 8 November session, outside the repo. Safe to delete.
+
 ## Done — 27 August 2026 (full code review pass)
 
 - Full review of the codebase at James's request: bugs, fragile patterns, accessibility, design-system consistency, plus a dedicated sweep for the `display` vs `[hidden]` trap. Everything below build-tested in one pass (41 pages, clean).

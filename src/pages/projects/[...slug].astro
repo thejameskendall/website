@@ -9,6 +9,7 @@ import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 import { SHOW_DRAFTS } from '../../lib/flags';
 import { placeholderImage } from '../../lib/placeholders';
+import { resized } from '../../lib/resized';
 
 export async function getStaticPaths() {
   const { SHOW_DRAFTS } = await import('../../lib/flags');
@@ -64,13 +65,16 @@ const siblings = (await getCollection('projects', ({ data }) => SHOW_DRAFTS || !
   }));
 
 const enquire = `mailto:jameswilliamkendall@gmail.com?subject=${encodeURIComponent(`Prints — ${project.data.title}`)}`;
+
+// Share image: a 1200px rendition, not the multi-MB original.
+const ogImage = (await resized(carouselImages[0]?.src, 1200))?.src;
 ---
 
 <BaseLayout
   title={project.data.title}
   description={project.data.summary}
   noindex={project.data.draft}
-  ogImage={carouselImages[0]?.src.src}
+  ogImage={ogImage}
 >
   <!-- Title block — DS website kit Project pattern -->
   <section class="title-block page-pad">

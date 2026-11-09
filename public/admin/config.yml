@@ -68,6 +68,12 @@ collections:
         widget: text
         hint: 'One or two sentences — used on the Writing index page and social previews.'
 
+      - label: Cover image
+        name: coverImage
+        widget: image
+        required: false
+        hint: 'Thumbnail on the Writing index and the image used when the piece is shared on social media. Leave blank for a plain box.'
+
       - label: Draft
         name: draft
         widget: boolean

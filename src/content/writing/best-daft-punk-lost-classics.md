@@ -2,8 +2,9 @@
 title: "Best Daft Punk Lost Classics"
 date: 2018-12-27
 type: journalism
+publication: "Brighton Source"
 draft: false
-summary: "Vice liked this article so much they invited Brighton Source to be part of the Vice Blog Network. I turned them down because one day Brighton Source will be bigger than Vice and Vice will be part of the Source Blog…"
+summary: "Vice liked this article so much they invited Brighton Source to be part of the Vice Blog Network. I turned them down."
 coverImage: /images/writing/best-daft-punk-lost-classics/best-daft-punk-lost-classics.webp
 ---
 ![](/images/writing/best-daft-punk-lost-classics/best-daft-punk-lost-classics.webp)

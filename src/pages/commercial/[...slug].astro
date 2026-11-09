@@ -5,6 +5,7 @@ import MetaLine from '../../components/ds/MetaLine.astro';
 import ButtonLink from '../../components/ds/ButtonLink.astro';
 import Carousel from '../../components/Carousel.astro';
 import VideoList from '../../components/VideoList.astro';
+import { resized } from '../../lib/resized';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -24,13 +25,16 @@ const videos = category.data.videos ?? [];
 const hasVideos = videos.some((v) => v.youtubeId);
 
 const enquire = `mailto:jameswilliamkendall@gmail.com?subject=${encodeURIComponent(`Commission — ${category.data.title}`)}`;
+
+// Share image: a 1200px rendition, not the multi-MB original.
+const ogImage = (await resized(images[0]?.src, 1200))?.src ?? category.data.coverImage;
 ---
 
 <BaseLayout
   title={category.data.title}
   description={category.data.summary}
   noindex={category.data.draft}
-  ogImage={images[0]?.src.src ?? category.data.coverImage}
+  ogImage={ogImage}
 >
   <section class="title-block page-pad">
     <div class="tag-row">

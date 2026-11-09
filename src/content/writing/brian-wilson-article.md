@@ -2,8 +2,9 @@
 title: "Brian Wilson Article"
 date: 2023-08-22
 type: journalism
+publication: "Together The People"
 draft: false
-summary: "Together The People festival asked me to write a piece about Brian Wilson for their brochure. I used it as an excuse to talk about the start of a friendship which was soundtracked by The Beach Boys.“When he emerged from…"
+summary: "A piece about Brian Wilson for the Together The People festival brochure, and an excuse to talk about a friendship soundtracked by The Beach Boys."
 coverImage: /images/writing/brian-wilson-article/brian-wilson-article.webp
 ---
 ![](/images/writing/brian-wilson-article/brian-wilson-article.webp)

@@ -94,11 +94,11 @@ const writing = defineCollection({
     title: z.string(),
     date: z.date(),
     type: z.enum(['journalism', 'essay', 'project-writing']),
-    publication: z.string().optional(),
+    publication: z.preprocess(blankToUndefined, z.string().optional()),
     externalUrl: z.preprocess(blankToUndefined, z.string().url().optional()), // if outbound-only
     relatedProject: z.string().optional(), // slug of related project
     summary: z.string(),
-    coverImage: z.string().optional(), // shown on the Writing index; plain path/URL, not sharp-processed
+    coverImage: z.preprocess(blankToUndefined, z.string().optional()), // shown on the Writing index; plain path/URL, not sharp-processed. Editable in the CMS, so '' must mean unset
     draft: z.boolean().default(false),
   }),
 });

@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import MetaLine from '../../components/ds/MetaLine.astro';
-import Tag from '../../components/ds/Tag.astro';
 import { getCollection } from 'astro:content';
 import { SHOW_DRAFTS } from '../../lib/flags';
 
@@ -19,8 +18,15 @@ function catalogueDate(d: Date): string {
   return `${String(d.getUTCDate()).padStart(2, '0')} [${month}] ${d.getUTCFullYear()}`;
 }
 
-const types = [...new Set(posts.map((p) => p.data.type))];
-const publications = [...new Set(posts.map((p) => p.data.publication).filter(Boolean))];
+// Filter options are derived from the content, so a publication added in
+// the CMS gets its own filter automatically. Types follow the schema order.
+const typeLabel = (t: string) => t.toUpperCase().replace('-', ' ');
+const types = ['journalism', 'essay', 'project-writing'].filter((t) => posts.some((p) => p.data.type === t));
+const publications = [...new Set(posts.map((p) => p.data.publication).filter(Boolean))].sort() as string[];
+const filters = [
+  ...types.map((t) => ({ key: `type:${t}`, label: typeLabel(t) })),
+  ...publications.map((p) => ({ key: `pub:${p}`, label: p.toUpperCase() })),
+];
 ---
 
 <BaseLayout title="Writing" description="Music journalism, essays, and project writing by James Kendall.">
@@ -30,12 +36,18 @@ const publications = [...new Set(posts.map((p) => p.data.publication).filter(Boo
 
   <div class="page-pad">
     <MetaLine border="both" items={['MUSIC JOURNALISM + ESSAYS', '1992—', count]} />
-    <!-- Filter bar: static for now, wired up during content migration -->
-    <div class="filter-bar">
-      <Tag tone="red">ALL</Tag>
-      {types.map((t) => <Tag tone="faded">{t.toUpperCase().replace('-', ' ')}</Tag>)}
-      {publications.map((p) => <Tag tone="faded">{p!.toUpperCase()}</Tag>)}
-    </div>
+    {/* Filter bar. Ships hidden and is revealed by the script below, so
+        visitors without JavaScript never see buttons that do nothing; they
+        get the full list. Only rendered when there is something to filter. */}
+    {filters.length > 1 && (
+      <div class="filter-bar" role="group" aria-label="Filter writing" hidden>
+        <button type="button" class="filter" data-filter="all" aria-pressed="true">[ALL]</button>
+        {filters.map((f) => (
+          <button type="button" class="filter" data-filter={f.key} aria-pressed="false">[{f.label}]</button>
+        ))}
+        <span class="filter-status meta-micro" aria-live="polite"></span>
+      </div>
+    )}
   </div>
 
   {posts.length === 0 ? (
@@ -43,7 +55,7 @@ const publications = [...new Set(posts.map((p) => p.data.publication).filter(Boo
   ) : (
     <ul class="list page-pad">
       {posts.map((p) => (
-        <li>
+        <li data-keys={[`type:${p.data.type}`, p.data.publication ? `pub:${p.data.publication}` : ''].filter(Boolean).join('|')}>
           <a href={p.data.externalUrl ?? `/writing/${p.id}`} class="entry">
             {p.data.coverImage ? (
               <span class="entry-thumb">
@@ -68,18 +80,80 @@ const publications = [...new Set(posts.map((p) => p.data.publication).filter(Boo
   )}
 </BaseLayout>
 
+<script>
+  const bar = document.querySelector<HTMLElement>('.filter-bar');
+  const items = [...document.querySelectorAll<HTMLLIElement>('.list > li')];
+  const status = bar?.querySelector<HTMLElement>('.filter-status');
+
+  function apply(key: string) {
+    let shown = 0;
+    for (const li of items) {
+      const match = key === 'all' || (li.dataset.keys ?? '').split('|').includes(key);
+      li.hidden = !match;
+      if (match) shown++;
+    }
+    bar?.querySelectorAll<HTMLButtonElement>('.filter').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.filter === key));
+    });
+    if (status) status.textContent = key === 'all' ? '' : `SHOWING ${shown} OF ${items.length}`;
+  }
+
+  if (bar) {
+    bar.hidden = false;
+    bar.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.filter');
+      if (btn?.dataset.filter) apply(btn.dataset.filter);
+    });
+  }
+</script>
+
 <style>
   .title-block {
     padding-top: 36px;
     padding-bottom: var(--space-5);
   }
 
-  .filter-bar {
+  /* :not([hidden]) — author display rules beat the UA's [hidden]{display:none},
+     so without it the bar would show before the script reveals it (the
+     documented [hidden] trap, see PROGRESS.md). */
+  .filter-bar:not([hidden]) {
     display: flex;
+    align-items: center;
     gap: var(--space-4);
     flex-wrap: wrap;
     padding: var(--space-3) 0;
     border-bottom: var(--border-width-hairline) solid var(--border-hairline);
+  }
+
+  /* Same bracketed-mono look as the DS Tag primitive, as real buttons. */
+  .filter {
+    background: none;
+    border: none;
+    padding: var(--space-1) 0;
+    min-height: 24px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--ink-3);
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .filter:hover,
+  .filter[aria-pressed='true'] {
+    color: var(--signal-red);
+  }
+
+  .filter:focus-visible {
+    outline: 2px solid var(--signal-red);
+    outline-offset: 2px;
+  }
+
+  .filter-status {
+    margin-left: auto;
+    color: var(--ink-3);
   }
 
   .list {
