@@ -5,9 +5,17 @@ import PosterCard from '../../components/ds/PosterCard.astro';
 import { getCollection } from 'astro:content';
 import { SHOW_DRAFTS } from '../../lib/flags';
 import { placeholderImage } from '../../lib/placeholders';
+import { resized } from '../../lib/resized';
 
 const categories = (await getCollection('commercial', ({ data }) => SHOW_DRAFTS || !data.draft))
   .sort((a, b) => a.data.order - b.data.order);
+
+// 900px build-time renditions for the cards, not the full-size originals.
+const cardImages = new Map(
+  await Promise.all(
+    categories.map(async (c) => [c.id, (await resized(c.data.images?.[0]?.src, 900))?.src] as const)
+  )
+);
 
 const count = `[${String(categories.length).padStart(2, '0')}]`;
 ---
@@ -26,7 +34,7 @@ const count = `[${String(categories.length).padStart(2, '0')}]`;
       <PosterCard
         href={`/commercial/${c.id}`}
         title={c.data.title}
-        image={c.data.coverImage ?? placeholderImage(c.id)}
+        image={cardImages.get(c.id) ?? c.data.coverImage ?? placeholderImage(c.id)}
         meta={[...(c.data.draft ? ['DRAFT'] : ['COMMISSIONED WORK'])]}
       />
     ))}

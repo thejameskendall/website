@@ -5,6 +5,7 @@ import PosterCard from '../components/ds/PosterCard.astro';
 import { getCollection } from 'astro:content';
 import { SHOW_DRAFTS } from '../lib/flags';
 import { placeholderImage } from '../lib/placeholders';
+import { resized } from '../lib/resized';
 
 const projects = (await getCollection('projects', ({ data }) => SHOW_DRAFTS || !data.draft))
   .sort((a, b) => a.data.order - b.data.order);
@@ -20,29 +21,43 @@ const count = `[${String(projects.length).padStart(2, '0')}]`;
 // same fallback the project grid below already uses. Interleaved so the
 // carousel doesn't run through all six projects before showing any commercial
 // work.
-const projectSlides = projects.map((p) => ({
-  href: `/projects/${p.id}`,
-  title: p.data.title,
-  kind: 'PROJECT',
-  image: p.data.images?.[0]?.src.src ?? p.data.coverImage ?? placeholderImage(p.id),
-  focus: p.data.images?.[0]?.focus,
-  // Intrinsic dimensions when the slide is a real imported asset — emitted as
-  // width/height attributes below. Placeholder slides (plain public/ paths)
-  // have no metadata; the frame's fixed CSS height prevents layout shift
-  // either way, so those simply omit the attributes.
-  width: p.data.images?.[0]?.src.width,
-  height: p.data.images?.[0]?.src.height,
+// Hero renditions are resized at build time (2000px wide max) rather than
+// shipping the original asset; cards below get a 900px rendition.
+const projectSlides = await Promise.all(projects.map(async (p) => {
+  const hero = await resized(p.data.images?.[0]?.src, 2000);
+  return {
+    href: `/projects/${p.id}`,
+    title: p.data.title,
+    kind: 'PROJECT',
+    image: hero?.src ?? p.data.coverImage ?? placeholderImage(p.id),
+    focus: p.data.images?.[0]?.focus,
+    // Intrinsic dimensions when the slide is a real imported asset — emitted as
+    // width/height attributes below. Placeholder slides (plain public/ paths)
+    // have no metadata; the frame's fixed CSS height prevents layout shift
+    // either way, so those simply omit the attributes.
+    width: hero?.width,
+    height: hero?.height,
+  };
 }));
 
-const commercialSlides = commercial.map((c) => ({
-  href: `/commercial/${c.id}`,
-  title: c.data.title,
-  kind: 'COMMERCIAL',
-  image: c.data.images?.[0]?.src.src ?? c.data.coverImage ?? placeholderImage(c.id),
-  focus: c.data.images?.[0]?.focus,
-  width: c.data.images?.[0]?.src.width,
-  height: c.data.images?.[0]?.src.height,
+const commercialSlides = await Promise.all(commercial.map(async (c) => {
+  const hero = await resized(c.data.images?.[0]?.src, 2000);
+  return {
+    href: `/commercial/${c.id}`,
+    title: c.data.title,
+    kind: 'COMMERCIAL',
+    image: hero?.src ?? c.data.coverImage ?? placeholderImage(c.id),
+    focus: c.data.images?.[0]?.focus,
+    width: hero?.width,
+    height: hero?.height,
+  };
 }));
+
+const cardImages = new Map(
+  await Promise.all(
+    projects.map(async (p) => [p.id, (await resized(p.data.images?.[0]?.src, 900))?.src] as const)
+  )
+);
 
 // Person structured data — homepage and About carry the same node.
 const personLd = {
@@ -94,8 +109,11 @@ for (let i = 0; i < maxLen; i++) {
     {heroSlides.length > 1 && (
       <div class="hero-carousel-controls page-pad">
         <button type="button" class="hero-prev meta" aria-label="Previous">← PREV</button>
-        <span class="hero-count meta-micro">
-          <span class="hero-current">01</span> / {String(heroSlides.length).padStart(2, '0')}
+        <span class="hero-middle">
+          <span class="hero-count meta-micro">
+            <span class="hero-current">01</span> / {String(heroSlides.length).padStart(2, '0')}
+          </span>
+          <button type="button" class="hero-pause meta-micro" aria-pressed="false" hidden>[PAUSE]</button>
         </span>
         <button type="button" class="hero-next meta" aria-label="Next">NEXT →</button>
       </div>
@@ -111,7 +129,7 @@ for (let i = 0; i < maxLen; i++) {
   </section>
 
   <div class="page-pad">
-    <MetaLine border="both" items={['SELECTED PROJECTS', '2011—2026', count, 'PHOTOGRAPHY + TEXT']} />
+    <MetaLine border="both" items={['SELECTED PROJECTS', '2011–2026', count, 'PHOTOGRAPHY + TEXT']} />
   </div>
 
   <!-- Project grid -->
@@ -120,7 +138,7 @@ for (let i = 0; i < maxLen; i++) {
       <PosterCard
         href={`/projects/${p.id}`}
         title={p.data.title}
-        image={p.data.images?.[0]?.src.src ?? p.data.coverImage ?? placeholderImage(p.id)}
+        image={cardImages.get(p.id) ?? p.data.coverImage ?? placeholderImage(p.id)}
         meta={[p.data.years, ...(p.data.draft ? ['DRAFT'] : [])]}
       />
     ))}
@@ -138,6 +156,7 @@ for (let i = 0; i < maxLen; i++) {
         const prevBtn = root.querySelector<HTMLButtonElement>('.hero-prev');
         const nextBtn = root.querySelector<HTMLButtonElement>('.hero-next');
         const counter = root.querySelector<HTMLElement>('.hero-current');
+        const pauseBtn = root.querySelector<HTMLButtonElement>('.hero-pause');
         let current = 0;
         let timer: ReturnType<typeof setInterval> | null = null;
 
@@ -149,12 +168,29 @@ for (let i = 0; i < maxLen; i++) {
           if (counter) counter.textContent = String(current + 1).padStart(2, '0');
         }
 
+        function startAutoplay() {
+          if (timer) return;
+          timer = setInterval(() => show(current + 1), 5500);
+          if (pauseBtn) {
+            pauseBtn.textContent = '[PAUSE]';
+            pauseBtn.setAttribute('aria-pressed', 'false');
+          }
+        }
+
         function stopAutoplay() {
           if (timer) {
             clearInterval(timer);
             timer = null;
           }
+          if (pauseBtn) {
+            pauseBtn.textContent = '[PLAY]';
+            pauseBtn.setAttribute('aria-pressed', 'true');
+          }
         }
+
+        // Explicit pause/play control (WCAG 2.2.2). Only shown when autoplay
+        // actually runs, so reduced-motion visitors never see a dead button.
+        pauseBtn?.addEventListener('click', () => (timer ? stopAutoplay() : startAutoplay()));
 
         function goManual(delta: number) {
           stopAutoplay();
@@ -176,7 +212,8 @@ for (let i = 0; i < maxLen; i++) {
 
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (!reduceMotion && slides.length > 1) {
-          timer = setInterval(() => show(current + 1), 5500);
+          if (pauseBtn) pauseBtn.hidden = false;
+          startAutoplay();
         }
       }
     </script>
@@ -273,6 +310,25 @@ for (let i = 0; i < maxLen; i++) {
 
   .hero-count {
     color: var(--ink-3);
+  }
+
+  .hero-middle {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .hero-pause {
+    background: none;
+    border: none;
+    padding: var(--space-1) var(--space-2);
+    min-height: 24px;
+    cursor: pointer;
+    color: var(--ink-1);
+  }
+
+  .hero-pause:hover {
+    color: var(--signal-red);
   }
 
   .standfirst-block {

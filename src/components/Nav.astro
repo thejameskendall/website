@@ -227,6 +227,16 @@ const links = [
     justify-content: center;
     padding: 0;
     cursor: pointer;
+    position: relative;
+  }
+
+  /* The visible box stays 16px to suit the nav, but the hit area is
+     stretched to 24px with an invisible pseudo-element, meeting the
+     WCAG 2.2 target-size minimum (2.5.8) without changing the look. */
+  .dropdown-toggle::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
   }
 
   .dropdown-toggle:hover,

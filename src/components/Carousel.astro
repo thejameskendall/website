@@ -35,11 +35,14 @@ const { images, fallbackCaption } = Astro.props;
               resizes with fit: cover and crops any non-4:3 source to match
               (e.g. the one portrait-orientation frame in Portraits). Width
               alone keeps each image's own aspect ratio; Astro still infers
-              the correct height attribute from the source file. */}
+              the correct height attribute from the source file.
+              Capped at the source's own width: Astro's sharp service
+              will otherwise upscale a small original (e.g. Best Before's
+              670px plates) to 1500px, blurring it and inflating the file. */}
           <Image
             src={img.src}
             alt={caption ?? `Plate ${i + 1}`}
-            width={1500}
+            width={Math.min(1500, img.src.width)}
             loading={i === 0 ? 'eager' : 'lazy'}
             style={img.focus ? `object-position: ${img.focus}` : undefined}
           />

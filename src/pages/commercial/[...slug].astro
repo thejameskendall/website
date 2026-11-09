@@ -4,6 +4,7 @@ import Tag from '../../components/ds/Tag.astro';
 import MetaLine from '../../components/ds/MetaLine.astro';
 import ButtonLink from '../../components/ds/ButtonLink.astro';
 import Carousel from '../../components/Carousel.astro';
+import VideoList from '../../components/VideoList.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -19,6 +20,8 @@ const { category } = Astro.props;
 const { Content } = await render(category);
 
 const images = category.data.images ?? [];
+const videos = category.data.videos ?? [];
+const hasVideos = videos.some((v) => v.youtubeId);
 
 const enquire = `mailto:jameswilliamkendall@gmail.com?subject=${encodeURIComponent(`Commission — ${category.data.title}`)}`;
 ---
@@ -27,7 +30,7 @@ const enquire = `mailto:jameswilliamkendall@gmail.com?subject=${encodeURICompone
   title={category.data.title}
   description={category.data.summary}
   noindex={category.data.draft}
-  ogImage={images[0]?.src.src}
+  ogImage={images[0]?.src.src ?? category.data.coverImage}
 >
   <section class="title-block page-pad">
     <div class="tag-row">
@@ -41,6 +44,12 @@ const enquire = `mailto:jameswilliamkendall@gmail.com?subject=${encodeURICompone
   {images.length > 0 && (
     <section class="spread">
       <Carousel images={images} />
+    </section>
+  )}
+
+  {hasVideos && (
+    <section class="page-pad spread">
+      <VideoList videos={videos} />
     </section>
   )}
 

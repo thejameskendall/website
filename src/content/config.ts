@@ -37,6 +37,15 @@ const projects = defineCollection({
           })
         )
         .optional(), // supplementary PDFs (research dossiers etc.), listed alongside Related Writing, open in a new tab
+      press: z
+        .array(
+          z.object({
+            label: z.string(), // e.g. "Interview", "Gallery"
+            publication: z.string().optional(), // e.g. "The Guardian"
+            url: z.string().url(),
+          })
+        )
+        .optional(), // external press coverage, listed with Related Writing, opens in a new tab
       relatedWriting: z.array(z.string()).optional(), // slugs of writing pieces
       companionProject: z.string().optional(), // slug of a paired/companion project, e.g. Made Beds <-> Unmade Beds
       draft: z.boolean().default(false),
@@ -60,6 +69,15 @@ const commercial = defineCollection({
           })
         )
         .optional(), // gallery, sharp-optimised via astro:assets — same pattern as projects
+      videos: z
+        .array(
+          z.object({
+            title: z.string(),
+            youtubeId: z.string().optional(), // entries without a source are kept in the data but not rendered
+            credit: z.string().optional(), // e.g. "With Mike Tudor"
+          })
+        )
+        .optional(), // Video category: click-to-load YouTube embeds (youtube-nocookie)
       draft: z.boolean().default(false),
     }),
 });

@@ -42,6 +42,7 @@ const relatedWriting = (project.data.relatedWriting ?? [])
   .map((slug) => allWriting.find((w) => w.id === slug))
   .filter(Boolean);
 const documents = project.data.documents ?? [];
+const press = project.data.press ?? [];
 
 // Companion project — a paired project that links back the other way too
 // (e.g. Made Beds <-> Unmade Beds), set per-project in frontmatter.
@@ -128,7 +129,7 @@ const enquire = `mailto:jameswilliamkendall@gmail.com?subject=${encodeURICompone
             <Image
               src={view.src}
               alt={view.caption ?? `Exhibition view ${i + 1}`}
-              width={1200}
+              width={Math.min(1200, view.src.width)}
               loading="lazy"
               style={view.focus ? `object-position: ${view.focus}` : undefined}
             />
@@ -148,15 +149,26 @@ const enquire = `mailto:jameswilliamkendall@gmail.com?subject=${encodeURICompone
     </section>
   )}
 
-  {(relatedWriting.length > 0 || documents.length > 0) && (
+  {(relatedWriting.length > 0 || documents.length > 0 || press.length > 0) && (
     <section class="page-pad writing-block">
-      <MetaLine border="both" items={['RELATED WRITING']} />
+      <MetaLine
+        border="both"
+        items={[relatedWriting.length > 0 || documents.length > 0 ? (press.length > 0 ? 'RELATED WRITING + PRESS' : 'RELATED WRITING') : 'PRESS']}
+      />
       <ul class="writing-list">
         {relatedWriting.map((w) => (
           <li>
             <a href={w!.data.externalUrl ?? `/writing/${w!.id}`}>
               <span class="meta-micro">{w!.data.publication ?? 'ESSAY'}</span>
               <span class="writing-title">{w!.data.title}</span>
+            </a>
+          </li>
+        ))}
+        {press.map((p) => (
+          <li>
+            <a href={p.url} target="_blank" rel="noopener noreferrer">
+              <span class="meta-micro">{p.publication ? `${p.publication} ↗` : 'PRESS ↗'}</span>
+              <span class="writing-title">{p.label}</span>
             </a>
           </li>
         ))}
