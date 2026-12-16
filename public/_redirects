@@ -1,0 +1,44 @@
+# _redirects for james-kendall.co.uk (Cloudflare Workers static assets)
+# Old Squarespace URLs -> new site. Source: Squarespace-Wordpress-Export-04-17-2026.xml,
+# <link> field of every published page and post. Targets checked against a fresh build.
+# Targets carry a trailing slash so visitors get one hop, not two.
+# Order matters: Cloudflare applies the first match, static rules before splats.
+
+# --- About ---
+/contact-about                          /about/                                   301
+
+# --- Projects: old site had them at the top level, often under two slugs ---
+/wasted                                 /projects/wasted-on-the-young/            301
+/wasted-on-the-young                    /projects/wasted-on-the-young/            301
+/firstdance                             /projects/first-dance/                    301
+/first-dance                            /projects/first-dance/                    301
+/bestbefore                             /projects/best-before/                    301
+/best-before                            /projects/best-before/                    301
+/unmadebeds                             /projects/unmade-beds/                    301
+/unmade-beds                            /projects/unmade-beds/                    301
+/madebeds                               /projects/made-beds/                      301
+/made-beds                              /projects/made-beds/                      301
+/much-like-unrequited-love              /projects/much-like-unrequited-love/      301
+/unrequited-love                        /projects/much-like-unrequited-love/      301
+/statements                             /projects/                                301
+
+# --- Commercial: old site had these at the top level ---
+/portraits                              /commercial/portraits/                    301
+/bands                                  /commercial/bands/                        301
+/livemusic                              /commercial/live-music/                   301
+/events                                 /commercial/events/                       301
+/video                                  /commercial/video/                        301
+
+# --- Writing: three slugs lost a Squarespace "nbsp" artefact in migration ---
+/writing/caroline-lucas-interviewnbsp   /writing/caroline-lucas-interview/        301
+/writing/the-wytches-interviewnbsp      /writing/the-wytches-interview/           301
+/writing/traams-interviewnbsp           /writing/traams-interview/                301
+# The other 20 writing URLs are unchanged, so they need no rule.
+
+# --- Old /blog (42 posts, not migrated) ---
+# One post has a direct equivalent on the new site:
+/blog/brian-wilson                      /writing/brian-wilson-article/            301
+
+# --- Deliberately left to 404 ---
+# /bimm (empty page in the export), the *-forte pages and /blog-forte/*
+# (leftovers from an unrelated old project), /s/* (Squarespace file URLs).
