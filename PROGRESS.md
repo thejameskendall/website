@@ -2,6 +2,25 @@
 
 Running log of what's done, what's next, decisions made. Updated each session.
 
+## Done — 16 December 2026 (overnight launch prep, no decisions taken)
+
+James asked for anything that doesn't need his input. Three commits on `main`, one held on a branch. Nothing pushed; DNS, Cloudflare and Squarespace untouched.
+
+- **Redirects live in the repo** (`ae8ddc8`): `public/_redirects` with the 24 rules from `../redirects-draft.txt` (About, projects, commercial, the three `nbsp` slugs, `/blog/brian-wilson`). Fresh build: 25 rules in `dist/_redirects`, every target page exists.
+- **Old blog posts → Writing index, as its own commit** (`757c27c`). This is the recommended answer to open decision 1, not James's answer yet. To let them 404 instead: `git revert 757c27c`.
+- **4.2MB image shrunk to 267KB** (`227322d`): All Under One Roof Raving cover re-exported at 1600px (WebP q75), renamed to `public/images/writing/all-under-one-roof-raving/cover.webp`, both references in the article updated, old file removed. Grain and halftone checked by eye.
+- **Launch flag flip ready, NOT on main: branch `launch-flags`** (`813410d`). `SHOW_DRAFTS = false`, `NOINDEX_SITE = false`, `draft: false` on all six projects and five commercial sections. Built clean in a scratch dir: 40 pages, robots.txt only disallows `/admin`, no `[DRAFT]` anywhere, sitemap lists 13 project/commercial URLs, noindex only on 404 and /admin. **Awaiting James's go.** To launch: in GitHub Desktop switch to `launch-flags`, merge into `main` (or `git merge launch-flags` on main), push. Kept off main so a routine push of the other commits can't launch the site by accident.
+- **Alt text drafted, not applied:** `../ALT-TEXT-REVIEW.md` lists 20 draft descriptions for James to edit in his own voice. Writing index thumbnails stay empty on purpose.
+- Fresh build of `main` after these commits: 40 pages, no errors, dist 125MB (was 129MB).
+
+### Still open (16 December)
+
+- Decision 1 (old blog posts): redirect committed as the default, revert if 404 preferred.
+- Decision 2 (`public/images/woty/`, 60MB): not deleted, awaiting James.
+- Decision 3 (launch date): flip is ready on `launch-flags`.
+- Unchanged: three videos without a source, Portraits captions and order, Brighton Source publication names, voice check on the Abi Wade, Aroe and Orbital summaries, the three empty `*nbsp` image folders and `DisplayToggle.astro` stub (safe to delete).
+- After launch: try `/wasted/` with a trailing slash; if it 404s, the redirects file needs a second line per rule.
+
 ## Done — 9 November 2026 (remaining pages built, open items cleared)
 
 - **Every page on the site now has real content.** A session on 8 November built the last six sections but stopped before testing, committing or logging. Verified it in a fresh build (40 pages, clean), checked the dist output page by page, and committed it (`5153f19`):
