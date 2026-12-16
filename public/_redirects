@@ -38,6 +38,10 @@
 # --- Old /blog (42 posts, not migrated) ---
 # One post has a direct equivalent on the new site:
 /blog/brian-wilson                      /writing/brian-wilson-article/            301
+# The other 41 posts go to the Writing index (James's call pending: to let them
+# 404 instead, delete the two lines below, or revert this commit).
+/blog                                   /writing/                                 301
+/blog/*                                 /writing/                                 301
 
 # --- Deliberately left to 404 ---
 # /bimm (empty page in the export), the *-forte pages and /blog-forte/*
