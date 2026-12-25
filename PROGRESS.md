@@ -2,6 +2,12 @@
 
 Running log of what's done, what's next, decisions made. Updated each session.
 
+## Done — 25 December 2026 (new Writing piece from the archive)
+
+- Added `src/content/writing/james-murphy-punk-funk-scene.md` at James's request: his DJ Mag punk funk feature, from `3. Words/DJmag/interviews/punk funk` (Word file created 1 Feb 2003, so dated 2003 in the text; `date` is the day it was added). Typos and dropped words fixed, nothing cut. No cover image.
+- The summary says it was James Murphy's first interview with a British music journalist. That is James's own account; web searches neither confirmed nor contradicted it.
+- Test build in a scratch dir: 41 pages, clean. Not committed, not pushed.
+
 ## Done — 16 December 2026 (overnight launch prep, no decisions taken)
 
 James asked for anything that doesn't need his input. Three commits on `main`, one held on a branch. Nothing pushed; DNS, Cloudflare and Squarespace untouched.
